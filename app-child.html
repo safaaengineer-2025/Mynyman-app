@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeGuard - Child Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #F0F4FF;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .mobile-frame {
+            width: 100%;
+            max-width: 390px;
+            height: 844px;
+            background: #FFFFFF;
+            border-radius: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .mobile-content {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+            opacity: 1;
+            position: static;
+        }
+
+        .top-bar {
+            background: linear-gradient(135deg, #1A73E8 0%, #0D47A1 100%);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 100;
+        }
+
+        .top-bar-back {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .top-bar-icons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .bell-icon {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .bell-icon:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 8px;
+            height: 8px;
+            background: #FFC107;
+            border-radius: 50%;
+        }
+
+        .welcome-section {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .greeting {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #FF6B6B, #FFB347, #FFD93D, #6BCB77, #4D96FF, #9D4EDD);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .greeting-subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .safety-status {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 0 20px 20px 20px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
+        }
+
+        .safety-status-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .checkmark {
+            font-size: 40px;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 12px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card {
+            border-radius: 20px;
+            padding: 20px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-align: center;
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-card-icon {
+            font-size: 28px;
+        }
+
+        .card-tutorial {
+            background: linear-gradient(135deg, #1A73E8 0%, #0D47A1 100%);
+        }
+
+        .card-chat {
+            background: linear-gradient(135deg, #FFC107 0%, #FFB300 100%);
+            color: #1A1A2E;
+        }
+
+        .card-profile {
+            background: linear-gradient(135deg, #FFFFFF 0%, #F0F4FF 100%);
+            border: 2px solid #1A73E8;
+            color: #1A73E8;
+        }
+
+        .card-report {
+            background: linear-gradient(135deg, #F44336 0%, #E53935 100%);
+            grid-column: 1 / -1;
+            min-height: 80px;
+            font-size: 15px;
+        }
+
+        .tip-card {
+            margin: 20px;
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFE082 100%);
+            border-radius: 20px;
+            padding: 16px;
+            border-left: 4px solid #FFC107;
+            color: #1A1A2E;
+        }
+
+        .tip-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .tip-content {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .bottom-nav {
+            background: #FFFFFF;
+            border-top: 1px solid #E0E0E0;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            position: relative;
+            z-index: 100;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #999;
+            padding: 8px;
+            transition: color 0.2s;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: #1A73E8;
+        }
+
+        .nav-item-icon {
+            font-size: 20px;
+        }
+
+        .screen-content {
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+
+        .category-pills {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .pill {
+            background: #F0F4FF;
+            border: 2px solid #1A73E8;
+            border-radius: 20px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1A73E8;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .pill.active {
+            background: #1A73E8;
+            color: white;
+        }
+
+        .pill:hover {
+            transform: scale(1.05);
+        }
+
+        .tutorial-card {
+            background: white;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tutorial-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            z-index: -1;
+        }
+
+        .card-gradient-1::before {
+            background: linear-gradient(135deg, #1A73E8 0%, #0D47A1 100%);
+        }
+
+        .card-gradient-2::before {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        }
+
+        .card-gradient-3::before {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+        }
+
+        .card-gradient-4::before {
+            background: linear-gradient(135deg, #9D4EDD 0%, #7209B7 100%);
+        }
+
+        .tutorial-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .tutorial-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .tutorial-duration {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .tutorial-description {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #E0E0E0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1A73E8 0%, #4CAF50 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .play-button {
+            background: #1A73E8;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .play-button:hover {
+            background: #0D47A1;
+        }
+
+        .consultant-card {
+            background: white;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #1A73E8;
+        }
+
+        .consultant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .consultant-info {
+            flex: 1;
+        }
+
+        .consultant-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1A1A2E;
+            margin-bottom: 4px;
+        }
+
+        .consultant-role {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .availability-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .badge-available {
+            background: #4CAF50;
+        }
+
+        .badge-busy {
+            background: #FFC107;
+            color: #1A1A2E;
+        }
+
+        .consultant-rating {
+            text-align: right;
+        }
+
+        .stars {
+            color: #FFC107;
+            font-size: 14px;
+        }
+
+        .rating-text {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .consultant-description {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .chat-button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .chat-button-primary {
+            background: #FFC107;
+            color: #1A1A2E;
+        }
+
+        .chat-button-primary:hover {
+            background: #FFB300;
+        }
+
+        .chat-button-secondary {
+            background: white;
+            color: #1A73E8;
+            border: 2px solid #1A73E8;
+        }
+
+        .chat-button-secondary:hover {
+            background: #F0F4FF;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 12px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .message.assistant .message-bubble {
+            background: #F0F4FF;
+            color: #1A1A2E;
+        }
+
+        .message.user .message-bubble {
+            background: #1A73E8;
+            color: white;
+        }
+
+        .chat-input-area {
+            padding: 12px;
+            border-top: 1px solid #E0E0E0;
+            display: flex;
+            gap: 8px;
+            background: white;
+        }
+
+        .chat-input {
+            flex: 1;
+            border: 2px solid #E0E0E0;
+            border-radius: 20px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: #1A73E8;
+        }
+
+        .chat-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            transition: transform 0.2s;
+        }
+
+        .chat-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .send-button {
+            background: #FFC107;
+            border: none;
+            color: #1A1A2E;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .send-button:hover {
+            background: #FFB300;
+        }
+
+        .profile-content {
+            text-align: center;
+        }
+
+        .avatar-section {
+            margin: 20px 0;
+        }
+
+        .avatar {
+            font-size: 80px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: inline-block;
+        }
+
+        .avatar:hover {
+            transform: scale(1.1);
+        }
+
+        .emoji-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .emoji-btn {
+            font-size: 24px;
+            background: #F0F4FF;
+            border: 2px solid #DDD;
+            border-radius: 12px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .emoji-btn.selected {
+            border-color: #1A73E8;
+            background: #E3F2FD;
+        }
+
+        .emoji-btn:hover {
+            border-color: #1A73E8;
+        }
+
+        .form-group {
+            margin: 16px 0;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1A1A2E;
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            background: #F0F4FF;
+            color: #1A1A2E;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: #1A73E8;
+        }
+
+        .save-button {
+            width: 100%;
+            padding: 14px;
+            background: #FFC107;
+            border: none;
+            border-radius: 12px;
+            color: #1A1A2E;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 20px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .save-button:hover {
+            background: #FFB300;
+        }
+
+        .reassurance-banner {
+            background: linear-gradient(135deg, #1A73E8 0%, #0D47A1 100%);
+            color: white;
+            padding: 16px;
+            margin: 0 12px 20px 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1A1A2E;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            background: white;
+            border: 2px solid #E0E0E0;
+            border-radius: 20px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            color: #1A1A2E;
+            transition: all 0.2s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .chip:hover {
+            border-color: #1A73E8;
+        }
+
+        .chip.selected {
+            background: #1A73E8;
+            color: white;
+            border-color: #1A73E8;
+        }
+
+        .form-dropdown {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-family: 'Poppins', sans-serif;
+            color: #1A1A2E;
+            background: white;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .form-dropdown:focus {
+            border-color: #1A73E8;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-family: 'Poppins', sans-serif;
+            color: #1A1A2E;
+            outline: none;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.2s;
+        }
+
+        .form-textarea:focus {
+            border-color: #1A73E8;
+        }
+
+        .char-count {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .upload-area {
+            border: 2px dashed #1A73E8;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #F0F4FF;
+        }
+
+        .upload-area:hover {
+            background: #E3F2FD;
+            border-color: #0D47A1;
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .upload-text {
+            font-size: 13px;
+            color: #1A73E8;
+            font-weight: 600;
+        }
+
+        .upload-subtext {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .toggle-switch {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .toggle-label {
+            font-size: 13px;
+            color: #1A1A2E;
+            font-weight: 500;
+        }
+
+        .toggle {
+            position: relative;
+            width: 50px;
+            height: 28px;
+            background: #E0E0E0;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle.active {
+            background: #FFC107;
+        }
+
+        .toggle-circle {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: left 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle.active .toggle-circle {
+            left: 24px;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #F44336 0%, #E53935 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 20px;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(244, 67, 54, 0.3);
+        }
+
+        .success-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-checkmark {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: popIn 0.6s ease;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .success-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1A1A2E;
+            margin-bottom: 12px;
+        }
+
+        .success-message {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .home-button {
+            padding: 14px 32px;
+            background: #1A73E8;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .home-button:hover {
+            background: #0D47A1;
+        }
+
+        .notification-item {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #E0E0E0;
+            position: relative;
+            display: flex;
+            gap: 12px;
+        }
+
+        .notification-item.unread {
+            border-left-color: #1A73E8;
+            background: #F0F4FF;
+        }
+
+        .unread-indicator {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            width: 10px;
+            height: 10px;
+            background: #1A73E8;
+            border-radius: 50%;
+        }
+
+        .notification-content {
+            flex: 1;
+            text-align: left;
+        }
+
+        .notification-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1A1A2E;
+            margin-bottom: 4px;
+        }
+
+        .notification-time {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .notification-icon {
+            font-size: 20px;
+        }
+
+        .mobile-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .mobile-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .mobile-content::-webkit-scrollbar-thumb {
+            background: #D0D0D0;
+            border-radius: 3px;
+        }
+
+        .mobile-content::-webkit-scrollbar-thumb:hover {
+            background: #B0B0B0;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-frame">
+        <div class="mobile-content" id="mobileContent">
+
+            <!-- SCREEN 1: HOME DASHBOARD -->
+            <div class="screen active" id="screen-home">
+                <div class="top-bar">
+                    <span>SafeGuard 🛡️</span>
+                    <button class="bell-icon" onclick="showScreen('screen-notifications')">
+                        🔔
+                        <span class="notification-dot"></span>
+                    </button>
+                </div>
+                <div class="welcome-section">
+                    <div class="greeting">Hi Alex! 👋</div>
+                    <div class="greeting-subtitle">Stay safe online today!</div>
+                </div>
+                <div class="safety-status">
+                    <div class="safety-status-text">You are Protected 🛡️</div>
+                    <div class="checkmark">✓</div>
+                </div>
+                <div class="cards-grid">
+                    <div class="feature-card card-tutorial" onclick="showScreen('screen-tutorial')">
+                        <div class="feature-card-icon">📚</div>
+                        <div>Tutorial</div>
+                    </div>
+                    <div class="feature-card card-chat" onclick="showScreen('screen-consultants')">
+                        <div class="feature-card-icon">💬</div>
+                        <div>Chat with Consultant</div>
+                    </div>
+                    <div class="feature-card card-profile" onclick="showScreen('screen-profile')">
+                        <div class="feature-card-icon">✏️</div>
+                        <div>Edit Profile</div>
+                    </div>
+                    <div class="feature-card card-report" onclick="showScreen('screen-report')">
+                        <div class="feature-card-icon">🚨</div>
+                        <div>Report Cyberbully</div>
+                    </div>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-title">Safety Tip 💡</div>
+                    <div class="tip-content">Never share your password with anyone, not even your friends! Keep your personal info safe online.</div>
+                </div>
+            </div>
+
+            <!-- SCREEN 2: TUTORIAL SCREEN -->
+            <div class="screen" id="screen-tutorial">
+                <div class="top-bar">
+                    <div class="top-bar-back">
+                        <button class="back-button" onclick="showScreen('screen-home')">←</button>
+                        <span>📚 Learn & Stay Safe</span>
+                    </div>
+                </div>
+                <div class="screen-content">
+                    <div class="category-pills">
+                        <div class="pill active">All</div>
+                        <div class="pill">Videos</div>
+                        <div class="pill">Tips</div>
+                        <div class="pill">Quizzes</div>
+                    </div>
+                    <div class="tutorial-card card-gradient-1">
+                        <div class="tutorial-header">
+                            <div class="tutorial-title">🎬 What is Cyberbullying?</div>
+                            <div class="tutorial-duration">3 min</div>
+                        </div>
+                        <div class="tutorial-description">Learn what cyberbullying is and how to recognize it online.</div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 0%;"></div></div>
+                        <button class="play-button">▶️ Play Video</button>
+                    </div>
+                    <div class="tutorial-card card-gradient-2">
+                        <div class="tutorial-header">
+                            <div class="tutorial-title">🤝 How to Stay Safe Online</div>
+                            <div class="tutorial-duration">5 min</div>
+                        </div>
+                        <div class="tutorial-description">Essential tips to protect yourself while using social media and apps.</div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 60%;"></div></div>
+                        <button class="play-button">▶️ Play Video</button>
+                    </div>
+                    <div class="tutorial-card card-gradient-3">
+                        <div class="tutorial-header">
+                            <div class="tutorial-title">🙋 When to Ask for Help</div>
+                            <div class="tutorial-duration">4 min</div>
+                        </div>
+                        <div class="tutorial-description">Find out when and how to reach out to trusted adults.</div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 30%;"></div></div>
+                        <button class="play-button">▶️ Play Video</button>
+                    </div>
+                    <div class="tutorial-card card-gradient-4">
+                        <div class="tutorial-header">
+                            <div class="tutorial-title">🔐 Keeping Your Info Private</div>
+                            <div class="tutorial-duration">3 min</div>
+                        </div>
+                        <div class="tutorial-description">Learn about privacy settings and protecting your personal data.</div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 100%;"></div></div>
+                        <button class="play-button">✓ Completed</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 3: CONSULTANTS SCREEN -->
+            <div class="screen" id="screen-consultants">
+                <div class="top-bar">
+                    <div class="top-bar-back">
+                        <button class="back-button" onclick="showScreen('screen-home')">←</button>
+                        <span>💬 Talk to Someone</span>
+                    </div>
+                </div>
+                <div class="screen-content">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <div style="font-size: 14px; color: #666;">Our consultants are here to help you!</div>
+                    </div>
+                    <div class="consultant-card">
+                        <div class="consultant-header">
+                            <div class="consultant-info">
+                                <div class="consultant-name">Dr. Maria Santos 👩‍⚕️</div>
+                                <div class="consultant-role">Child Psychologist</div>
+                                <span class="availability-badge badge-available">Available</span>
+                            </div>
+                            <div class="consultant-rating">
+                                <div class="stars">⭐⭐⭐⭐⭐</div>
+                                <div class="rating-text">5.0 (24)</div>
+                            </div>
+                        </div>
+                        <div class="consultant-description">Specializes in helping children navigate online challenges and build confidence.</div>
+                        <button class="chat-button chat-button-primary" onclick="startChat('Dr. Maria Santos')">Start Chat</button>
+                    </div>
+                    <div class="consultant-card">
+                        <div class="consultant-header">
+                            <div class="consultant-info">
+                                <div class="consultant-name">Mr. James Lee 👨‍💼</div>
+                                <div class="consultant-role">Family Counselor</div>
+                                <span class="availability-badge badge-busy">Busy</span>
+                            </div>
+                            <div class="consultant-rating">
+                                <div class="stars">⭐⭐⭐⭐</div>
+                                <div class="rating-text">4.9 (18)</div>
+                            </div>
+                        </div>
+                        <div class="consultant-description">Helps families work together to create a safer digital environment.</div>
+                        <button class="chat-button chat-button-secondary" onclick="startChat('Mr. James Lee')">Start Chat</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 4: CHAT SCREEN -->
+            <div class="screen" id="screen-chat">
+                <div class="top-bar">
+                    <div class="top-bar-back">
+                        <button class="back-button" onclick="showScreen('screen-consultants')">←</button>
+                        <span id="chatConsultantName">Chat</span>
+                    </div>
+                    <span style="font-size: 20px;">📞</span>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message assistant">
+                            <div class="message-bubble">Hi there! 👋 I'm here to help you with anything you're worried about online.</div>
+                        </div>
+                        <div class="message assistant">
+                            <div class="message-bubble">You can tell me about any cyberbullying you've experienced, and we'll figure out next steps together.</div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <button class="chat-btn" style="cursor: pointer;">😊</button>
+                        <input type="text" class="chat-input" id="chatInput" placeholder="Type your message...">
+                        <button class="send-button" onclick="sendChatMessage()">➤</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 5: PROFILE SCREEN -->
+            <div class="screen" id="screen-profile">
+                <div class="top-bar">
+                    <div class="top-bar-back">
+                        <button class="back-button" onclick="showScreen('screen-home')">←</button>
+                        <span>✏️ My Profile</span>
+                    </div>
+                </div>
+                <div class="screen-content profile-content">
+                    <div class="avatar-section">
+                        <div class="avatar" id="profileAvatar">🧒</div>
+                        <div class="emoji-selector">
+                            <button class="emoji-btn selected" onclick="changeAvatar('🧒')">🧒</button>
+                            <button class="emoji-btn" onclick="changeAvatar('👦')">👦</button>
+                            <button class="emoji-btn" onclick="changeAvatar('👧')">👧</button>
+                            <button class="emoji-btn" onclick="changeAvatar('🧑')">🧑</button>
+                            <button class="emoji-btn" onclick="changeAvatar('😊')">😊</button>
+                            <button class="emoji-btn" onclick="changeAvatar('🌟')">🌟</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">My Name</label>
+                        <input type="text" class="form-input" value="Alex" placeholder="Your name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Age</label>
+                        <input type="number" class="form-input" value="12" placeholder="Your age">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" value="alex@example.com" placeholder="Your email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contact Number</label>
+                        <input type="tel" class="form-input" value="+1 234 567 8900" placeholder="Your contact">
+                    </div>
+                    <button class="save-button" onclick="alert('Profile saved!')">Save Profile</button>
+                </div>
+            </div>
+
+            <!-- SCREEN 6: REPORT INCIDENT SCREEN -->
+            <div class="screen" id="screen-report">
+                <div class="top-bar">
+                    <div class="top-bar-back">
+                        <button class="back-button" onclick="showScreen('screen-home')">←</button>
+                        <span>🚨 Report Incident</span>
+                    </div>
+                </div>
+                <div class="screen-content">
+                    <div class="reassurance-banner">You are not alone. We are here to help! 💙</div>
+                    <div class="form-section">
+                        <div class="section-title">Type of Bullying</div>
+                        <div class="chip-group">
+                            <div class="chip" onclick="toggleChip(event)">Harassment</div>
+                            <div class="chip" onclick="toggleChip(event)">Threats</div>
+                            <div class="chip" onclick="toggleChip(event)">Exclusion</div>
+                            <div class="chip" onclick="toggleChip(event)">Impersonation</div>
+                            <div class="chip" onclick="toggleChip(event)">Sharing Images</div>
+                            <div class="chip" onclick="toggleChip(event)">Other</div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <label class="section-title">Where did it happen?</label>
+                        <select class="form-dropdown">
+                            <option>Select platform...</option>
+                            <option>Social Media</option>
+                            <option>Online Game</option>
+                            <option>Messaging App</option>
+                            <option>Email</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-section">
+                        <label class="form-label section-title">Who was involved?</label>
+                        <textarea class="form-textarea" placeholder="Describe the person (username, name, etc.)"></textarea>
+                    </div>
+                    <div class="form-section">
+                        <label class="form-label section-title">What happened?</label>
+                        <textarea class="form-textarea" placeholder="Tell us what happened..." id="incidentDetails" onkeyup="updateCharCount()"></textarea>
+                        <div class="char-count"><span id="charCount">0</span>/500</div>
+                    </div>
+                    <div class="form-section">
+                        <div class="upload-area" onclick="alert('Upload feature - attach screenshots as evidence')">
+                            <div class="upload-icon">📎</div>
+                            <div class="upload-text">Tap to attach evidence</div>
+                            <div class="upload-subtext">Screenshots, messages, etc.</div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <label class="form-label section-title">Date & Time</label>
+                        <input type="datetime-local" class="form-input">
+                    </div>
+                    <div class="form-section">
+                        <div class="toggle-switch">
+                            <span class="toggle-label">Report Anonymously</span>
+                            <div class="toggle" onclick="toggleSwitch(event)">
+                                <div class="toggle-circle"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="submit-button" onclick="submitReport()">Submit Report 🚨</button>
+                </div>
+            </div>
+
+            <!-- SCREEN 7: SUCCESS SCREEN -->
+            <div class="screen" id="screen-success">
+                <div class="success-screen">
+                    <div class="success-checkmark">✓</div>
+                    <div class="success-title">Report Submitted! 💙</div>
+                    <div class="success-message">A consultant will review your report and reach out to help you soon. You're doing great by speaking up!</div>
+                    <button class="home-button" onclick="showScreen('screen-home')">Go Home</button>
+                </div>
+            </div>
+
+            <!-- SCREEN 8: NOTIFICATIONS SCREEN -->
+            <div class="screen" id="screen-notifications">
+                <div class="top-bar">
+                    <div class="top-bar-back">
+                        <button class="back-button" onclick="showScreen('screen-home')">←</button>
+                        <span>🔔 Notifications</span>
+                    </div>
+                </div>
+                <div class="screen-content">
+                    <div class="notification-item unread">
+                        <div class="notification-icon">💬</div>
+                        <div class="notification-content">
+                            <div class="notification-title">New message from Dr. Maria</div>
+                            <div class="notification-time">Just now</div>
+                        </div>
+                        <div class="unread-indicator"></div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-icon">📋</div>
+                        <div class="notification-content">
+                            <div class="notification-title">Your report has been reviewed</div>
+                            <div class="notification-time">2 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-icon">📚</div>
+                        <div class="notification-content">
+                            <div class="notification-title">New tutorial available: Online Privacy</div>
+                            <div class="notification-time">5 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-icon">💡</div>
+                        <div class="notification-content">
+                            <div class="notification-title">Safety tip of the day</div>
+                            <div class="notification-time">1 day ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <button class="nav-item active" onclick="switchNav(0, 'screen-home')">
+                <span class="nav-item-icon">🏠</span>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="switchNav(1, 'screen-consultants')">
+                <span class="nav-item-icon">💬</span>
+                <span>Chat</span>
+            </button>
+            <button class="nav-item" onclick="switchNav(2, 'screen-report')">
+                <span class="nav-item-icon">🚨</span>
+                <span>Report</span>
+            </button>
+            <button class="nav-item" onclick="switchNav(3, 'screen-profile')">
+                <span class="nav-item-icon">👤</span>
+                <span>Profile</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function showScreen(screenId) {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            // Scroll to top
+            document.getElementById('mobileContent').scrollTop = 0;
+
+            // Update nav based on screen
+            updateNavHighlight(screenId);
+        }
+
+        function switchNav(index, screenId) {
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach((item, i) => {
+                item.classList.toggle('active', i === index);
+            });
+            showScreen(screenId);
+        }
+
+        function updateNavHighlight(screenId) {
+            const navMap = {
+                'screen-home': 0,
+                'screen-consultants': 1,
+                'screen-report': 2,
+                'screen-profile': 3
+            };
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach((item, i) => {
+                item.classList.toggle('active', i === navMap[screenId]);
+            });
+        }
+
+        function startChat(consultantName) {
+            document.getElementById('chatConsultantName').textContent = consultantName;
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = `
+                <div class="message assistant">
+                    <div class="message-bubble">Hi there! 👋 I'm ${consultantName}. I'm here to help you with anything you're worried about online.</div>
+                </div>
+                <div class="message assistant">
+                    <div class="message-bubble">You can tell me about any cyberbullying you've experienced, and we'll figure out next steps together.</div>
+                </div>
+            `;
+            showScreen('screen-chat');
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                const chatMessages = document.getElementById('chatMessages');
+                
+                // Add user message
+                const userDiv = document.createElement('div');
+                userDiv.className = 'message user';
+                userDiv.innerHTML = `<div class="message-bubble">${escapeHtml(message)}</div>`;
+                chatMessages.appendChild(userDiv);
+                
+                // Add response
+                setTimeout(() => {
+                    const responseDiv = document.createElement('div');
+                    responseDiv.className = 'message assistant';
+                    const responses = [
+                        "That sounds really tough. You did the right thing by telling me.",
+                        "I'm so glad you're opening up. Let's talk about how we can help.",
+                        "You're being very brave. What happened next?",
+                        "I hear you. That must have been really hard. How are you feeling now?"
+                    ];
+                    const response = responses[Math.floor(Math.random() * responses.length)];
+                    responseDiv.innerHTML = `<div class="message-bubble">${response}</div>`;
+                    chatMessages.appendChild(responseDiv);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 600);
+                
+                input.value = '';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function changeAvatar(emoji) {
+            document.getElementById('profileAvatar').textContent = emoji;
+            document.querySelectorAll('.emoji-btn').forEach(btn => {
+                btn.classList.toggle('selected', btn.textContent === emoji);
+            });
+        }
+
+        function toggleChip(event) {
+            event.target.classList.toggle('selected');
+        }
+
+        function toggleSwitch(event) {
+            event.currentTarget.classList.toggle('active');
+        }
+
+        function updateCharCount() {
+            const textarea = document.getElementById('incidentDetails');
+            document.getElementById('charCount').textContent = textarea.value.length;
+        }
+
+        function submitReport() {
+            showScreen('screen-success');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeGuard - Cyberbullying Awareness App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #F0F4FF 0%, #E8F0FF 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .phone-frame {
+            width: 100%;
+            max-width: 390px;
+            height: 844px;
+            background: #FFFFFF;
+            border-radius: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Notch */
+        .phone-frame::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 30px;
+            background: #1A1A2E;
+            border-radius: 0 0 30px 30px;
+            z-index: 100;
+        }
+
+        .screen-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            padding-top: 50px;
+            padding-bottom: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .screen {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            padding: 20px;
+            min-height: 100%;
+            flex-shrink: 0;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            opacity: 1;
+        }
+
+        /* Back button */
+        .back-button {
+            align-self: flex-start;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            color: #1A73E8;
+            transition: transform 0.2s;
+        }
+
+        .back-button:hover {
+            transform: translateX(-5px);
+        }
+
+        /* Screen 1: Splash */
+        .splash-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .logo-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            font-size: 80px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .app-name {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1A73E8;
+        }
+
+        .tagline {
+            font-size: 14px;
+            color: #0D47A1;
+            font-weight: 500;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, #F0F4FF 0%, #FFF8E1 100%);
+            border-radius: 20px;
+            padding: 20px;
+            border-left: 5px solid #FFC107;
+            width: 100%;
+        }
+
+        .info-card h3 {
+            color: #1A73E8;
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-card p {
+            color: #1A1A2E;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .stats-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 15px;
+            border: 2px solid #FFC107;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card strong {
+            color: #1A73E8;
+            font-size: 13px;
+            display: block;
+        }
+
+        .stat-card span {
+            color: #0D47A1;
+            font-size: 12px;
+            font-weight: 500;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .warning-signs {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 15px;
+            border: 2px solid #FFC107;
+        }
+
+        .warning-signs h4 {
+            color: #1A73E8;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .warning-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1A1A2E;
+            font-size: 12px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .warning-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background: #1A73E8;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0D47A1;
+            box-shadow: 0 6px 20px rgba(13, 71, 161, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #FFC107;
+            border: 2px solid #FFC107;
+        }
+
+        .btn-secondary:hover {
+            background: #FFF8E1;
+            transform: translateY(-2px);
+        }
+
+        .btn-yellow {
+            background: #FFC107;
+            color: #1A1A2E;
+        }
+
+        .btn-yellow:hover {
+            background: #FFB300;
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Screen 2: Login */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .screen-header {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1A73E8;
+            margin-bottom: 10px;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .role-card {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #F0F4FF;
+        }
+
+        .role-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(26, 115, 232, 0.15);
+        }
+
+        .role-card.selected {
+            border-color: #1A73E8;
+            background: #E3F2FD;
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25);
+        }
+
+        .role-icon {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .role-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1A1A2E;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1A1A2E;
+        }
+
+        .form-input {
+            padding: 12px 14px;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+            background: #FFFFFF;
+            color: #1A1A2E;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #1A73E8;
+            background: #F0F4FF;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #999;
+        }
+
+        .link-text {
+            font-size: 13px;
+            color: #1A73E8;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .link-text:hover {
+            color: #0D47A1;
+            text-decoration: underline;
+        }
+
+        .link-group {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        /* Screen 3: Registration Choice */
+        .choice-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .choice-card {
+            background: linear-gradient(135deg, #F0F4FF 0%, #E8F0FF 100%);
+            border-radius: 16px;
+            padding: 25px;
+            border: 2px solid #1A73E8;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .choice-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(26, 115, 232, 0.2);
+            border-color: #FFC107;
+        }
+
+        .choice-icon {
+            font-size: 48px;
+        }
+
+        .choice-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1A73E8;
+        }
+
+        .choice-description {
+            font-size: 12px;
+            color: #1A1A2E;
+            line-height: 1.5;
+        }
+
+        .choice-arrow {
+            font-size: 20px;
+            margin-top: 5px;
+        }
+
+        /* Screen 4: Parent Registration */
+        .registration-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #E0E0E0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1A73E8 0%, #FFC107 100%);
+            width: 50%;
+            transition: width 0.3s;
+        }
+
+        .progress-fill.step-2 {
+            width: 100%;
+        }
+
+        .step-indicator {
+            font-size: 12px;
+            font-weight: 600;
+            color: #0D47A1;
+            margin-bottom: 10px;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .hidden-section {
+            display: none;
+        }
+
+        .hidden-section.visible {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Screen 5: Consultant Registration */
+        .consultant-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-select {
+            padding: 12px 14px;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+            background: #FFFFFF;
+            color: #1A1A2E;
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #1A73E8;
+            background: #F0F4FF;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+        }
+
+        .safe-area {
+            height: 40px;
+            flex-shrink: 0;
+        }
+
+        /* Scrollbar styling */
+        .screen-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .screen-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .screen-container::-webkit-scrollbar-thumb {
+            background: #D0D0D0;
+            border-radius: 3px;
+        }
+
+        .screen-container::-webkit-scrollbar-thumb:hover {
+            background: #A0A0A0;
+        }
+
+        .success-message {
+            display: none;
+            background: #E8F5E9;
+            border: 2px solid #4CAF50;
+            color: #2E7D32;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* Card hover animation */
+        .info-card,
+        .stat-card,
+        .warning-signs,
+        .role-card,
+        .choice-card {
+            animation: cardSlideIn 0.5s ease-out;
+        }
+
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="screen-container">
+            <!-- SCREEN 1: SPLASH / INFO SCREEN -->
+            <div class="screen active" id="screen-splash">
+                <div class="splash-container">
+                    <div class="logo-section">
+                        <div class="logo-icon">🛡️</div>
+                        <div class="app-name">SafeGuard</div>
+                        <div class="tagline">Protecting Young Minds Online</div>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>⚠️ What is Cyberbullying?</h3>
+                        <p>Cyberbullying is the use of digital platforms to harass, threaten, embarrass, or target another person. It can include harmful messages, sharing private photos, spreading rumors, and more. Unlike traditional bullying, it follows victims home and can reach a wide audience instantly.</p>
+
+                        <div class="stats-container">
+                            <div class="stat-card">
+                                <strong>37%</strong>
+                                <span>of kids experience cyberbullying</span>
+                            </div>
+                            <div class="stat-card">
+                                <strong>95%</strong>
+                                <span>of teens use internet daily</span>
+                            </div>
+                            <div class="stat-card">
+                                <strong>1 in 4</strong>
+                                <span>victims tell an adult</span>
+                            </div>
+                        </div>
+
+                        <div class="warning-signs">
+                            <h4>⚡ Warning Signs</h4>
+                            <div class="warning-item">📱 Sudden avoidance of phones or computer use</div>
+                            <div class="warning-item">😢 Emotional distress after online activity</div>
+                            <div class="warning-item">🔕 Withdrawal from friends and social activities</div>
+                            <div class="warning-item">😠 Angry or defensive about online activities</div>
+                            <div class="warning-item">😴 Changes in sleep or eating patterns</div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="showScreen('screen-login')">Login</button>
+                        <button class="btn btn-secondary" onclick="showScreen('screen-registration-choice')">Register</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 2: LOGIN SCREEN -->
+            <div class="screen" id="screen-login">
+                <button class="back-button" onclick="showScreen('screen-splash')">← Back</button>
+                <div class="login-container">
+                    <h2 class="screen-header">Welcome Back 👋</h2>
+
+                    <div class="form-group">
+                        <label class="form-label">Select Your Role</label>
+                        <div class="role-selector">
+                            <div class="role-card" onclick="selectRole(this, 'parent')">
+                                <span class="role-icon">👨‍👩‍👧</span>
+                                <span class="role-label">Parent</span>
+                            </div>
+                            <div class="role-card" onclick="selectRole(this, 'child')">
+                                <span class="role-icon">🧒</span>
+                                <span class="role-label">Child</span>
+                            </div>
+                            <div class="role-card" onclick="selectRole(this, 'consultant')">
+                                <span class="role-icon">👨‍💼</span>
+                                <span class="role-label">Consultant</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" placeholder="your@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" placeholder="Enter your password">
+                    </div>
+
+                    <div class="link-group">
+                        <span class="link-text" onclick="alert('Register link clicked')">Don't have an account? Register</span>
+                        <span class="link-text" onclick="alert('Forgot password flow')">Forgot password?</span>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="alert('Login successful!')">Login</button>
+                </div>
+            </div>
+
+            <!-- SCREEN 3: REGISTRATION CHOICE SCREEN -->
+            <div class="screen" id="screen-registration-choice">
+                <button class="back-button" onclick="showScreen('screen-splash')">← Back</button>
+                <div class="choice-container">
+                    <h2 class="screen-header">Create Account</h2>
+
+                    <div class="choice-card" onclick="showScreen('screen-parent-registration')">
+                        <div class="choice-icon">👨‍👩‍👧</div>
+                        <div class="choice-title">Register as Parent</div>
+                        <div class="choice-description">Protect your children and monitor their online activities with our comprehensive tools.</div>
+                        <div class="choice-arrow">→</div>
+                    </div>
+
+                    <div class="choice-card" onclick="showScreen('screen-consultant-registration')">
+                        <div class="choice-icon">👨‍💼</div>
+                        <div class="choice-title">Register as Consultant</div>
+                        <div class="choice-description">Join our network of professionals to help young people stay safe online.</div>
+                        <div class="choice-arrow">→</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 4: PARENT REGISTRATION SCREEN -->
+            <div class="screen" id="screen-parent-registration">
+                <button class="back-button" onclick="showScreen('screen-registration-choice')">← Back</button>
+                <div class="registration-container">
+                    <h2 class="screen-header">Parent Registration</h2>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="parent-progress"></div>
+                    </div>
+                    <div class="step-indicator" id="step-indicator">Step 1 of 2 - Parent Info</div>
+
+                    <!-- STEP 1 -->
+                    <div class="form-section" id="parent-step-1">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-input" placeholder="Enter your full name">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Contact Number</label>
+                            <input type="tel" class="form-input" placeholder="+1 (555) 000-0000">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" placeholder="your@email.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-input" placeholder="Create a strong password">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" class="form-input" placeholder="Confirm your password">
+                        </div>
+
+                        <button class="btn btn-yellow" onclick="goToParentStep2()">Next: Add Child →</button>
+                    </div>
+
+                    <!-- STEP 2 -->
+                    <div class="hidden-section" id="parent-step-2">
+                        <div class="form-group">
+                            <label class="form-label">Child's Name</label>
+                            <input type="text" class="form-input" placeholder="Enter your child's name">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Age</label>
+                            <input type="number" class="form-input" placeholder="e.g., 12" min="1" max="18">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Contact Number</label>
+                            <input type="tel" class="form-input" placeholder="+1 (555) 000-0000">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" placeholder="child@email.com">
+                        </div>
+
+                        <button class="btn btn-primary" onclick="completeParentRegistration()">Complete Registration ✓</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 5: CONSULTANT REGISTRATION SCREEN -->
+            <div class="screen" id="screen-consultant-registration">
+                <button class="back-button" onclick="showScreen('screen-registration-choice')">← Back</button>
+                <div class="consultant-container">
+                    <h2 class="screen-header">Consultant Registration</h2>
+
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-input" placeholder="Enter your full name">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Speciality</label>
+                        <select class="form-select">
+                            <option value="">Select your speciality</option>
+                            <option value="psychology">Child Psychology</option>
+                            <option value="counseling">Counseling</option>
+                            <option value="social-work">Social Work</option>
+                            <option value="psychiatry">Psychiatry</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" placeholder="your@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Contact Number</label>
+                        <input type="tel" class="form-input" placeholder="+1 (555) 000-0000">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Professional ID / License Number</label>
+                        <input type="text" class="form-input" placeholder="e.g., LIC123456">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" placeholder="Create a strong password">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" class="form-input" placeholder="Confirm your password">
+                    </div>
+
+                    <button class="btn btn-primary" onclick="completeConsultantRegistration()">Register ✓</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="safe-area"></div>
+    </div>
+
+    <script>
+        let currentParentStep = 1;
+        let selectedRole = null;
+
+        function showScreen(screenId) {
+            // Hide all screens
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Show selected screen
+            const selectedScreen = document.getElementById(screenId);
+            if (selectedScreen) {
+                selectedScreen.classList.add('active');
+                // Scroll to top
+                selectedScreen.scrollTop = 0;
+            }
+        }
+
+        function selectRole(element, role) {
+            // Remove selected class from all role cards
+            const roleCards = document.querySelectorAll('.role-card');
+            roleCards.forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Add selected class to clicked card
+            element.classList.add('selected');
+            selectedRole = role;
+        }
+
+        function goToParentStep2() {
+            currentParentStep = 2;
+            
+            // Update progress bar
+            const progressFill = document.getElementById('parent-progress');
+            progressFill.classList.add('step-2');
+            
+            // Update step indicator
+            const stepIndicator = document.getElementById('step-indicator');
+            stepIndicator.textContent = 'Step 2 of 2 - Child Info';
+            
+            // Hide step 1, show step 2
+            const step1 = document.getElementById('parent-step-1');
+            const step2 = document.getElementById('parent-step-2');
+            step1.style.display = 'none';
+            step2.classList.add('visible');
+        }
+
+        function completeParentRegistration() {
+            // Show success message
+            showSuccessMessage('Parent registration completed! Your child info has been saved.');
+            
+            // Reset and go back to splash
+            setTimeout(() => {
+                resetParentForm();
+                showScreen('screen-splash');
+            }, 2000);
+        }
+
+        function completeConsultantRegistration() {
+            // Show success message
+            showSuccessMessage('Consultant registration completed! Welcome to SafeGuard.');
+            
+            // Reset and go back to splash
+            setTimeout(() => {
+                showScreen('screen-splash');
+            }, 2000);
+        }
+
+        function resetParentForm() {
+            currentParentStep = 1;
+            
+            const progressFill = document.getElementById('parent-progress');
+            progressFill.classList.remove('step-2');
+            
+            const stepIndicator = document.getElementById('step-indicator');
+            stepIndicator.textContent = 'Step 1 of 2 - Parent Info';
+            
+            const step1 = document.getElementById('parent-step-1');
+            const step2 = document.getElementById('parent-step-2');
+            step1.style.display = 'flex';
+            step2.classList.remove('visible');
+            
+            // Clear inputs
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.value = '';
+            });
+        }
+
+        function showSuccessMessage(message) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'success-message show';
+            msgDiv.textContent = message;
+            
+            // Insert at top of current screen
+            const activeScreen = document.querySelector('.screen.active');
+            if (activeScreen) {
+                activeScreen.insertBefore(msgDiv, activeScreen.firstChild);
+                
+                setTimeout(() => {
+                    msgDiv.remove();
+                }, 2000);
+            }
+        }
+
+        // Initialize - make sure splash screen is visible
+        document.addEventListener('DOMContentLoaded', () => {
+            showScreen('screen-splash');
+        });
+    </script>
+</body>
+</html>

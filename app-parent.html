@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeGuard - Parent Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #F0F4FF;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .phone-frame {
+            width: 100%;
+            max-width: 390px;
+            height: 844px;
+            background: #FFFFFF;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .app-container {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .screen {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            flex-direction: column;
+        }
+        
+        :root {
+            --primary-blue: #1A73E8;
+            --dark-blue: #0D47A1;
+            --accent-yellow: #FFC107;
+            --light-yellow: #FFF8E1;
+            --white: #FFFFFF;
+            --light-gray-bg: #F0F4FF;
+            --text-dark: #1A1A2E;
+            --success-green: #4CAF50;
+            --danger-red: #F44336;
+        }
+        
+        .top-bar {
+            background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+            color: var(--white);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 60px;
+        }
+        
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .top-bar-right {
+            display: flex;
+            gap: 16px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .back-btn {
+            background: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 16px;
+        }
+        
+        .back-btn:hover {
+            background: var(--dark-blue);
+        }
+        
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 16px;
+            margin: 12px 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+        
+        .welcome-card h2 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .welcome-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .child-card {
+            background: linear-gradient(135deg, var(--accent-yellow), #FFD54F);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+            border-radius: 16px;
+            margin-left: 16px;
+            margin-right: 16px;
+        }
+        
+        .child-avatar {
+            font-size: 48px;
+        }
+        
+        .child-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .child-info p {
+            font-size: 13px;
+            color: var(--text-dark);
+            opacity: 0.7;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--success-green);
+            margin-top: 6px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-green);
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 16px;
+            margin-bottom: 100px;
+        }
+        
+        .feature-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            border-color: var(--accent-yellow);
+        }
+        
+        .feature-card-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .feature-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+        
+        .feature-card-desc {
+            font-size: 11px;
+            color: var(--text-dark);
+            opacity: 0.6;
+        }
+        
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: var(--white);
+            border-top: 1px solid #E0E0E0;
+            padding: 12px 0;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            max-width: 390px;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            color: #999;
+            font-size: 24px;
+            padding: 8px 12px;
+            transition: color 0.2s;
+        }
+        
+        .nav-item.active {
+            color: var(--primary-blue);
+        }
+        
+        .nav-label {
+            font-size: 10px;
+            font-weight: 600;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            margin-bottom: 12px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 12px 16px;
+        }
+        
+        .btn-primary {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+        
+        .btn-primary:hover {
+            background: var(--dark-blue);
+        }
+        
+        .btn-danger {
+            background: var(--danger-red);
+            color: var(--white);
+            border: 2px solid var(--danger-red);
+        }
+        
+        .btn-danger:hover {
+            background: transparent;
+            color: var(--danger-red);
+        }
+        
+        .screen-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 60px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 16px;
+            margin-bottom: 12px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--light-yellow), #FFECB3);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark-blue);
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-dark);
+        }
+        
+        .chart-bar {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 150px;
+            padding: 16px;
+            background: var(--white);
+            border-radius: 12px;
+            margin: 12px 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        
+        .bar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .bar-fill {
+            width: 32px;
+            background: linear-gradient(180deg, var(--primary-blue), var(--dark-blue));
+            border-radius: 6px 6px 0 0;
+        }
+        
+        .bar-label {
+            font-size: 11px;
+            color: var(--text-dark);
+            opacity: 0.7;
+        }
+        
+        .apps-list {
+            padding: 0 16px;
+            margin-bottom: 100px;
+        }
+        
+        .app-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--white);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .app-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        
+        .app-time {
+            font-size: 13px;
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+        
+        .alert-card {
+            background: rgba(244, 67, 54, 0.1);
+            border-left: 4px solid var(--danger-red);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 16px;
+        }
+        
+        .alert-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--danger-red);
+            margin-bottom: 4px;
+        }
+        
+        .alert-desc {
+            font-size: 12px;
+            color: var(--text-dark);
+            opacity: 0.7;
+        }
+        
+        .tutorial-card {
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 12px 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .tutorial-card:hover {
+            transform: translateY(-4px);
+        }
+        
+        .tutorial-thumbnail {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: var(--white);
+            position: relative;
+        }
+        
+        .play-btn {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .tutorial-info {
+            padding: 12px;
+            background: var(--white);
+        }
+        
+        .tutorial-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+        
+        .tutorial-duration {
+            font-size: 12px;
+            color: var(--text-dark);
+            opacity: 0.6;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+            overflow-x: auto;
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #E0E0E0;
+            background: var(--white);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        
+        .filter-btn.active {
+            background: var(--primary-blue);
+            color: var(--white);
+            border-color: var(--primary-blue);
+        }
+        
+        .search-bar {
+            display: flex;
+            padding: 12px 16px;
+            gap: 8px;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        .form-group {
+            padding: 0 16px;
+        }
+        
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            display: block;
+        }
+        
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            padding: 16px;
+            margin-bottom: 100px;
+        }
+        
+        .emoji-btn {
+            padding: 16px;
+            border: 2px solid #E0E0E0;
+            background: var(--white);
+            border-radius: 12px;
+            font-size: 36px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .emoji-btn.selected {
+            background: var(--accent-yellow);
+            border-color: var(--accent-yellow);
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+        }
+        
+        .consultant-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .consultant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+        
+        .consultant-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .consultant-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .badge-available {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--success-green);
+        }
+        
+        .badge-busy {
+            background: rgba(255, 193, 7, 0.2);
+            color: #F57F17;
+        }
+        
+        .consultant-title {
+            font-size: 13px;
+            color: var(--text-dark);
+            opacity: 0.6;
+            margin-bottom: 8px;
+        }
+        
+        .stars {
+            color: var(--accent-yellow);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .chat-btn {
+            width: 100%;
+            background: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+        
+        .chat-btn:hover {
+            background: var(--dark-blue);
+        }
+        
+        .chat-screen {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .message {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .message.sent {
+            justify-content: flex-end;
+        }
+        
+        .message-bubble {
+            max-width: 70%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .message.received .message-bubble {
+            background: #E8E8E8;
+            color: var(--text-dark);
+            border-radius: 12px 12px 12px 4px;
+        }
+        
+        .message.sent .message-bubble {
+            background: var(--primary-blue);
+            color: var(--white);
+            border-radius: 12px 12px 4px 12px;
+        }
+        
+        .chat-input-area {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+            border-top: 1px solid #E0E0E0;
+            background: var(--white);
+        }
+        
+        .chat-input-area input {
+            flex: 1;
+            margin-bottom: 0;
+            padding: 10px 12px;
+        }
+        
+        .send-btn {
+            background: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .send-btn:hover {
+            background: var(--dark-blue);
+        }
+        
+        .blocked-sites-list {
+            padding: 0 16px;
+            margin-bottom: 100px;
+        }
+        
+        .blocked-site {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--white);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .site-url {
+            font-size: 13px;
+            color: var(--text-dark);
+            word-break: break-all;
+        }
+        
+        .unblock-btn {
+            background: var(--danger-red);
+            color: var(--white);
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .unblock-btn:hover {
+            background: #D32F2F;
+        }
+        
+        .block-input-section {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+        }
+        
+        .block-input-section input {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        .block-input-section button {
+            background: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .category-toggles {
+            padding: 16px;
+            margin-bottom: 100px;
+        }
+        
+        .toggle-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px;
+            background: var(--white);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .toggle-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 28px;
+            background: #E0E0E0;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .toggle-switch.active {
+            background: var(--primary-blue);
+        }
+        
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: var(--white);
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+        }
+        
+        .toggle-switch.active::after {
+            left: 24px;
+        }
+        
+        .chat-controls-info {
+            background: rgba(26, 115, 232, 0.1);
+            border-left: 4px solid var(--primary-blue);
+            padding: 12px 16px;
+            margin: 12px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: var(--text-dark);
+        }
+        
+        .time-picker {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 16px;
+            margin-bottom: 12px;
+        }
+        
+        .time-display {
+            text-align: center;
+        }
+        
+        .time-value {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 4px;
+        }
+        
+        .time-label {
+            font-size: 12px;
+            color: var(--text-dark);
+            opacity: 0.6;
+        }
+        
+        .time-btn {
+            background: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        
+        .time-btn:hover {
+            background: var(--dark-blue);
+        }
+        
+        .app-limits-section {
+            padding: 0 16px;
+            margin-bottom: 100px;
+        }
+        
+        .app-limit-item {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .app-limit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .app-limit-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .app-limit-time {
+            font-size: 12px;
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #E0E0E0;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            cursor: pointer;
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            cursor: pointer;
+            border: none;
+        }
+        
+        .schedule-section {
+            padding: 16px;
+            margin-bottom: 100px;
+        }
+        
+        .schedule-group {
+            margin-bottom: 16px;
+        }
+        
+        .schedule-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+        
+        .profile-avatar {
+            text-align: center;
+            padding: 24px 0;
+            position: relative;
+        }
+        
+        .avatar-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-yellow), #FFD54F);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .edit-avatar-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 50%;
+            transform: translateX(50px);
+            width: 28px;
+            height: 28px;
+            background: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .profile-fields {
+            padding: 0 16px;
+            margin-bottom: 100px;
+        }
+        
+        .password-input-group {
+            position: relative;
+        }
+        
+        .show-password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--primary-blue);
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="app-container">
+            <!-- SCREEN 1: HOME DASHBOARD -->
+            <div id="screen-home" class="screen active">
+                <div class="top-bar">
+                    <div class="top-bar-left">🛡️ SafeGuard</div>
+                    <div class="top-bar-right">🔔</div>
+                </div>
+                <div class="screen-content">
+                    <div class="welcome-card card">
+                        <h2>Hello, Sarah 👋</h2>
+                        <p>Keep your children safe online</p>
+                    </div>
+                    
+                    <div class="child-card">
+                        <div class="child-avatar">🧒</div>
+                        <div class="child-info">
+                            <h3>Alex</h3>
+                            <p>Age 8</p>
+                            <div class="status-badge">
+                                <span class="status-dot"></span>
+                                Online
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-grid">
+                        <div class="feature-card" onclick="navigateTo('screen-usage'); setActiveNav(1)">
+                            <div class="feature-card-icon">📊</div>
+                            <div class="feature-card-title">Child Usage Report</div>
+                            <div class="feature-card-desc">Screen time analytics</div>
+                        </div>
+                        <div class="feature-card" onclick="navigateTo('screen-tutorial'); setActiveNav(0)">
+                            <div class="feature-card-icon">📚</div>
+                            <div class="feature-card-title">Tutorial</div>
+                            <div class="feature-card-desc">Safety guides</div>
+                        </div>
+                        <div class="feature-card" onclick="navigateTo('screen-add-child'); setActiveNav(0)">
+                            <div class="feature-card-icon">➕</div>
+                            <div class="feature-card-title">Add a Child</div>
+                            <div class="feature-card-desc">New profile</div>
+                        </div>
+                        <div class="feature-card" onclick="navigateTo('screen-consultant'); setActiveNav(2)">
+                            <div class="feature-card-icon">💬</div>
+                            <div class="feature-card-title">Chat with Consultant</div>
+                            <div class="feature-card-desc">Expert help</div>
+                        </div>
+                        <div class="feature-card" onclick="navigateTo('screen-profile'); setActiveNav(3)">
+                            <div class="feature-card-icon">✏️</div>
+                            <div class="feature-card-title">Edit Profile</div>
+                            <div class="feature-card-desc">Your account</div>
+                        </div>
+                        <div class="feature-card" onclick="navigateTo('screen-block'); setActiveNav(0)">
+                            <div class="feature-card-icon">🚫</div>
+                            <div class="feature-card-title">Block Site</div>
+                            <div class="feature-card-desc">Website control</div>
+                        </div>
+                        <div class="feature-card" onclick="navigateTo('screen-chat-control'); setActiveNav(0)">
+                            <div class="feature-card-icon">🎮</div>
+                            <div class="feature-card-title">Control Chat</div>
+                            <div class="feature-card-desc">Under 10 yrs</div>
+                        </div>
+                        <div class="feature-card" onclick="navigateTo('screen-daily-limit'); setActiveNav(0)">
+                            <div class="feature-card-icon">⏰</div>
+                            <div class="feature-card-title">Daily Limit</div>
+                            <div class="feature-card-desc">Screen time limit</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SCREEN 2: USAGE REPORT -->
+            <div id="screen-usage" class="screen">
+                <div class="top-bar">
+                    <button class="back-btn" onclick="navigateTo('screen-home'); setActiveNav(0)">← Back</button>
+                    <div style="color: white; font-weight: 600;">Usage Report</div>
+                    <div style="width: 60px;"></div>
+                </div>
+                <div class="screen-content">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">3h 20m</div>
+                            <div class="stat-label">Today's Screen Time</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">4h 15m</div>
+                            <div class="stat-label">Weekly Average</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Apps Used</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">📱</div>
+                            <div class="stat-label">Most Active</div>
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 12px 16px; font-weight: 600; color: var(--text-dark); font-size: 14px;">Weekly Usage Chart</div>
+                    <div class="chart-bar">
+                        <div class="bar"><div class="bar-fill" style="height: 60%;"></div><div class="bar-label">Mon</div></div>
+                        <div class="bar"><div class="bar-fill" style="height: 75%;"></div><div class="bar-label">Tue</div></div>
+                        <div class="bar"><div class="bar-fill" style="height: 55%;"></div><div class="bar-label">Wed</div></div>
+                        <div class="bar"><div class="bar-fill" style="height: 80%;"></div><div class="bar-label">Thu</div></div>
+                        <div class="bar"><div class="bar-fill" style="height: 70%;"></div><div class="bar-label">Fri</div></div>
+                        <div class="bar"><div class="bar-fill" style="height: 90%;"></div><div class="bar-label">Sat</div></div>
+                        <div class="bar"><div class="bar-fill" style="height: 85%;"></div><div class="bar-label">Sun</div></div>
+                    </div>
+                    
+                    <div style="padding: 12px 16px; font-weight: 600; color: var(--text-dark); font-size: 14px; margin-top: 16px;">Top Apps</div>
+                    <div class="apps-list">
+                        <div class="app-item">
+                            <div class="app-name">YouTube</div>
+                            <div class="app-time">1h 20m</div>
+                        </div>
+                        <div class="app-item">
+                            <div class="app-name">TikTok</div>
+                            <div class="app-time">45m</div>
+                        </div>
+                        <div class="app-item">
+                            <div class="app-name">Instagram</div>
+                            <div class="app-time">35m</div>
+                        </div>
+                        <div class="app-item">
+                            <div class="app-name">Games</div>
+                            <div class="app-time">40m</div>
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 12px 16px; font-weight: 600; color: var(--text-dark); font-size: 14px;">⚠️ Suspicious Activity</div>
+                    <div class="alert-card">
+                        <div class="alert-title">Inappropriate Content</div>
+                        <div class="alert-desc">Detected access to restricted site at 3:45 PM today</div>
+                    </div>
+                    <div class="alert-card">
+                        <div class="alert-title">Unusual Chat Activity</div>
+                        <div class="alert-desc">Longer than usual messaging with unknown contact</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SCREEN 3: TUTORIAL -->
+            <div id="screen-tutorial" class="screen">
+                <div class="top-bar">
+                    <button class="back-btn" onclick="navigateTo('screen-home'); setActiveNav(0)">← Back</button>
+                    <div style="color: white; font-weight: 600;">Safety Tutorials</div>
+                    <div style="width: 60px;"></div>
+                </div>
+                <div class="screen-content">
+                    <div class="search-bar">
+                        <input type="text" placeholder="Search tutorials...">
+                    </div>
+                    
+                    <div class="filter-tabs">
+                        <div class="filter-btn active" onclick="filterTutorials('all', this)">All</div>
+                        <div class="filter-btn" onclick="filterTutorials('cyberbullying', this)">Cyberbullying</div>
+                        <div class="filter-btn" onclick="filterTutorials('privacy', this)">Privacy</div>
+                        <div class="filter-btn" onclick="filterTutorials('safety', this)">Safety</div>
+                    </div>
+                    
+                    <div class="tutorial-card">
+                        <div class="tutorial-thumbnail" style="background: linear-gradient(135deg, #FF6B6B, #FF8E72);">
+                            🧠
+                            <div class="play-btn">▶</div>
+                        </div>
+                        <div class="tutorial-info">
+                            <div class="tutorial-title">What is Cyberbullying?</div>
+                            <div class="tutorial-duration">⏱️ 8 minutes</div>
+                        </div>
+                    </div>
+                    
+                    <div class="tutorial-card">
+                        <div class="tutorial-thumbnail" style="background: linear-gradient(135deg, #4ECDC4, #44A08D);">
+                            🛡️
+                            <div class="play-btn">▶</div>
+                        </div>
+                        <div class="tutorial-info">
+                            <div class="tutorial-title">Setting Safe Boundaries</div>
+                            <div class="tutorial-duration">⏱️ 6 minutes</div>
+                        </div>
+                    </div>
+                    
+                    <div class="tutorial-card">
+                        <div class="tutorial-thumbnail" style="background: linear-gradient(135deg, #F093FB, #F5576C);">
+                            ⚠️
+                            <div class="play-btn">▶</div>
+                        </div>
+                        <div class="tutorial-info">
+                            <div class="tutorial-title">Recognizing Online Threats</div>
+                            <div class="tutorial-duration">⏱️ 10 minutes</div>
+                        </div>
+                    </div>
+                    
+                    <div class="tutorial-card">
+                        <div class="tutorial-thumbnail" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                            💬
+                            <div class="play-btn">▶</div>
+                        </div>
+                        <div class="tutorial-info">
+                            <div class="tutorial-title">Talking to Your Child About Safety</div>
+                            <div class="tutorial-duration">⏱️ 12 minutes</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SCREEN 4: ADD CHILD -->
+            <div id="screen-add-child" class="screen">
+                <div class="top-bar">
+                    <button class="back-btn" onclick="navigateTo('screen-home'); setActiveNav(0)">← Back</button>
+                    <div style="color: white; font-weight: 600;">Add a Child</div>
+                    <div style="width: 60px;"></div>
+                </div>
+                <div class="screen-content">
+                    <div class="form-group" style="margin-top: 16px;">
+                        <label class="form-label">Child's Full Name</label>
+                        <input type="text" placeholder="Enter full name">
+                        
+                        <label class="form-label">Age</label>
+                        <input type="number" placeholder="Age" min="1" max="18">
+                        
+                        <label class="form-label">Contact Number</label>
+                        <input type="tel" placeholder="+1 (555) 123-4567">
+                        
+                        <label class="form-label">Email Address</label>
+                        <input type="email" placeholder="email@example.com">
+                    </div>
+                    
+                    <div style="padding: 12px 16px; font-weight: 600; color: var(--text-dark); font-size: 14px;">Choose Avatar</div>
+                    <div class="emoji-grid">
+                        <div class="emoji-btn" onclick="selectEmoji(this, '🧒')">🧒</div>
+                        <div class="emoji-btn" onclick="selectEmoji(this, '👦')">👦</div>
+                        <div class="emoji-btn" onclick="selectEmoji(this, '👧')">👧</div>
+                        <div class="emoji-btn" onclick="selectEmoji(this, '🧑')">🧑</div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: calc(100% - 32px); margin-left: 16px;">Add Child</button>
+                </div>
+            </div>
+            
+            <!-- SCREEN 5: CONSULTANT -->
+            <div id="screen-consultant" class="screen">
+                <div class="top-bar">
+                    <button class="back-btn" onclick="navigateTo('screen-home'); setActiveNav(0)">← Back</button>
+                    <div style="color: white; font-weight: 600;">Consultants</div>
+                    <div style="width: 60px;"></div>
+                </div>
+                <div class="screen-content">
+                    <div class="search-bar">
+                        <input type="text" placeholder="Search consultants...">
+                    </div>
+                    
+                    <div class="consultant-card">
+                        <div class="consultant-header">
+                            <div>
+                                <div class="consultant-name">👩‍⚕️ Dr. Maria Santos</div>
+                                <div class="consultant-title">Child Psychologist</div>
+                            </div>
+                            <div class="consultant-badge badge-available">Available</div>
+                        </div>
+                        <div class="stars">⭐⭐⭐⭐⭐ (4.9)</div>
+                        <button class="chat-btn" onclick="navigateTo('screen-chat')">Chat</button>
+                    </div>
+                    
+                    <div class="consultant-card">
+                        <div class="consultant-header">
+                            <div>
+                                <div class="consultant-name">👨‍💼 Mr. James Lee</div>
+                                <div class="consultant-title">Family Counselor</div>
+                            </div>
+                            <div class="consultant-badge badge-busy">Busy</div>
+                        </div>
+                        <div class="stars">⭐⭐⭐⭐ (4.7)</div>
+                        <button class="chat-btn" onclick="navigateTo('screen-chat')">Chat</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SCREEN 6: CHAT WITH CONSULTANT -->
+            <div id="screen-chat" class="screen">
+                <div class="top-bar">
+                    <button class="back-btn" onclick="navigateTo('screen-consultant'); setActiveNav(2)">← Back</button>
+                    <div style="color: white; font-weight: 600;">Dr. Maria Santos</div>
+                    <div style="width: 60px;"></div>
+                </div>
+                <div class="chat-screen">
+                    <div class="chat-messages">
+                        <div class="message received">
+                            <div class="message-bubble">Hi! How can I help you today?</div>
+                        </div>
+                        <div class="message received">
+                            <div class="message-bubble">I'm here to discuss any concerns about your child's online safety.</div>
+                        </div>
+                        <div class="message sent">
+                            <div class="message-bubble">Thank you! I'm concerned about some unusual activity.</div>
+                        </div>
+                        <div class="message received">
+                            <div class="message-bubble">Of course, tell me more about what you've noticed.</div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" placeholder="Type a message...">
+                        <button class="send-btn">📤</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SCREEN 7: BLOCK SITE -->
+            <div id="screen-block" class="screen">
+                <div class="top-bar">
+                    <button class="back-btn" onclick="navigateTo('screen-home'); setActiveNav(0)">← Back</button>
+                    <div style="color: white; font-weight: 600;">Block Sites</div>
+                    <div style="width: 60px;"></div>
+                </div>
+                <div class="screen-content">
+                    <div class="block-input-section">
+                        <input type="url" placeholder="Enter website URL" id="blockUrl">
+                        <button onclick="blockSite()">Block</button>
+                    </div>
+                    
+                    <div style="padding: 12px 16px; font-weight: 600; color: var(--text-dark); font-size: 14px;">Blocked Sites</div>
+                    <div class="blocked-sites-list">
+                        <div class="blocked-site">
+                            <div class="site-url">youtube.com</div>
+                            <button class="unblock-btn" onclick="unblockSite(this)">✕</button>
+                        </div>
+                        <div class="blocked-site">
+                            <div class="site-url">tiktok.com</div>
+                            <button class="unblock-btn" onclick="unblockSite(this)">✕</button>
+                        </div>
+                        <div class="blocked-site">
+                            <div class="site-url">instagram.com</div>
+                            <button class="unblock-btn" onclick="unblockSite(this)">✕</button>
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 12px 16px; font-weight: 600; color: var(--text-dark); font-size: 14px; margin-top: 16px;">Categories</div>
+                    <div class="category-toggles">
+                        <div class="toggle-item">
+                            <div class="toggle-label">Social Media</div>
+                            <div class="toggle-switch active" onclick="toggleSwitch(this)"></div>
+                        </div>
+                        <div class="toggle-item">
+                            <div class="toggle-label">Gaming</div>
+                            <div class="toggle-switch" onclick="toggleSwitch(this)"></div>
+                        </div>
+                        <div class="toggle-item">
+                            <div class="toggle-label">Adult Content</div>
+                            <div class="toggle-switch active" onclick="toggleSwitch(this)"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SCREEN 8: CHAT CONTROLS -->
+            <div id="screen-chat-control" class="screen">
+                <div class="top-bar">
+                    <button class="back-btn" onclick="navigateTo('screen-home'); setActiveNav(0)">← Back</button>
+                    <div style="color: white; font-weight: 600;">Chat Controls</div>
+                    <div style="width: 60px;"></div>
+                </div>
+                <div class="screen-content">
+                    <div class="chat-controls-info">
+                        ℹ️ Applied to children under 10 years old
+                    </div>
+                    
+                    <div class="category-toggles">
+                        <div class="toggle-item">
+                            <div class="toggle-label">Allow messaging with contacts only</div>
+                            <div class="toggle-switch active" onclick="toggleSwitch(this)"></div>
+                        </div>
+                        <div class="toggle-item">
+                            <div class="toggle-label">Block stranger messages</div>
+                            <div class="toggle-switch active" onclick="toggleSwitch(this)"></div>
+                        </div>
+                        <div class="toggle-item">
+                            <div class="toggle-label">Review messages before delivery</div>
+                            <div class="toggle-switch" onclick="toggleSwitch(this)"></div>
+                        </div>
+                        <div class="toggle-item">
+                            <div class="toggle-label">Block image sharing</div>
+                            <div class="toggle-switch active" onclick="toggleSwitch(this)"></div>
+                        </div>
+                        <div class="toggle-item">
+                            <div class="toggle-label">Block video sharing</div>
+                            <div class="toggle-switch active" onclick="toggleSwitch(this)"></div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: calc(100% - 32px); margin-left: 16px;">Save Changes</button>
+                </div>
+            </div>
+            
+            <!-- SCREEN 9: DAILY LIMIT -->
+            <div id="screen-daily-limit" class="screen">
+                <div class="top-bar">
+                    <button class="back-btn" onclick="navigateTo('screen-home'); setActiveNav(0)">← Back</button>
+                    <div style="color: white; font-weight: 600;">Daily Screen Limit</div>
+                    <div style="width: 60px;"></div>
+                </div>
+                <div class="screen-content">
+                    <div style="padding: 16px; text-align: center; font-weight: 600; color: var(--text-dark);">Alex (Age 8)</div>
+                    
+                    <div class="time-picker">
+                        <button class="time-btn" onclick="decreaseHours()">−</button>
+                        <div class="time-display">
+                            <div class="time-value" id="hourDisplay">4</div>
+                            <div class="time-label">Hours</div>
+                        </div>
+                        <button class="time-btn" onclick="increaseHours()">+</button>
+                    </div>
+                    
+                    <div style="padding: 12px 16px; font-weight: 600; color: var(--text-dark); font-size: 14px;">App-Specific Limits</div>
+                    <div class="app-limits-section">
+                        <div class="app-limit-item">
+                            <div class="app-limit-header">
+                                <div class="app-limit-name">YouTube</div>
+                                <div class="app-limit-time" id="youtubeTime">2h</div>
+                            </div>
+                            <input type="range" class="slider" min="0" max="12" value="2" oninput="updateAppTime(this, 'youtubeTime')">
+                        </div>
+                        <div class="app-limit-item">
+                            <div class="app-limit-header">
+                                <div class="app-limit-name">TikTok</div>
+                                <div class="app-limit-time" id="tiktokTime">1h</div>
+                            </div>
+                            <input type="range" class="slider" min="0" max="12" value="1" oninput="updateAppTime(this, 'tiktokTime')">
+                        </div>
+                        <div class="app-limit-item">
+                            <div class="app-limit-header">
+                                <div class="app-limit-name">Games</div>
+                                <div class="app-limit-time" id="gamesTime">1h</div>
+                            </div>
+                            <input type="range" class="slider" min="0" max="12" value="1" oninput="updateAppTime(this, 'gamesTime')">
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 12px 16px; font-weight: 600; color: var(--text-dark); font-size: 14px;">Schedule</div>
+                    <div class="schedule-section">
+                        <div class="schedule-group">
+                            <div class="schedule-title">Weekdays</div>
+                            <input type="time" value="09:00">
+                            <input type="time" value="21:00">
+                        </div>
+                        <div class="schedule-group">
+                            <div class="schedule-title">Weekends</div>
+                            <input type="time" value="10:00">
+                            <input type="time" value="22:00">
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: calc(100% - 32px); margin-left: 16px;">Save Limits</button>
+                </div>
+            </div>
+            
+            <!-- SCREEN 10: PROFILE -->
+            <div id="screen-profile" class="screen">
+                <div class="top-bar">
+                    <button class="back-btn" onclick="navigateTo('screen-home'); setActiveNav(0)">← Back</button>
+                    <div style="color: white; font-weight: 600;">Edit Profile</div>
+                    <div style="width: 60px;"></div>
+                </div>
+                <div class="screen-content">
+                    <div class="profile-avatar">
+                        <div class="avatar-circle">👩
+                            <button class="edit-avatar-btn">✏️</button>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-fields">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" value="Sarah Johnson">
+                        
+                        <label class="form-label">Email</label>
+                        <input type="email" value="sarah@example.com">
+                        
+                        <label class="form-label">Contact</label>
+                        <input type="tel" value="+1 (555) 123-4567">
+                        
+                        <label class="form-label">Password</label>
+                        <div class="password-input-group">
+                            <input type="password" id="passwordInput" value="password123">
+                            <button class="show-password-toggle" onclick="togglePassword()">👁️</button>
+                        </div>
+                        
+                        <button class="btn btn-primary" style="width: calc(100% - 32px); margin-left: 16px;">Save Changes</button>
+                        <button class="btn btn-danger" style="width: calc(100% - 32px); margin-left: 16px;">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="navigateTo('screen-home'); setActiveNav(0)">
+                <span>🏠</span>
+                <span class="nav-label">Home</span>
+            </div>
+            <div class="nav-item" onclick="navigateTo('screen-usage'); setActiveNav(1)">
+                <span>📊</span>
+                <span class="nav-label">Reports</span>
+            </div>
+            <div class="nav-item" onclick="navigateTo('screen-consultant'); setActiveNav(2)">
+                <span>💬</span>
+                <span class="nav-label">Chat</span>
+            </div>
+            <div class="nav-item" onclick="navigateTo('screen-profile'); setActiveNav(3)">
+                <span>👤</span>
+                <span class="nav-label">Profile</span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function navigateTo(screenId) {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+        
+        function setActiveNav(index) {
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            navItems[index].classList.add('active');
+        }
+        
+        function toggleSwitch(element) {
+            element.classList.toggle('active');
+        }
+        
+        function selectEmoji(element, emoji) {
+            document.querySelectorAll('.emoji-btn').forEach(btn => btn.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+        
+        function filterTutorials(category, element) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+        }
+        
+        function blockSite() {
+            const url = document.getElementById('blockUrl').value;
+            if (url) {
+                alert('Blocked: ' + url);
+                document.getElementById('blockUrl').value = '';
+            }
+        }
+        
+        function unblockSite(button) {
+            button.parentElement.remove();
+        }
+        
+        let currentHours = 4;
+        function increaseHours() {
+            if (currentHours < 12) {
+                currentHours++;
+                document.getElementById('hourDisplay').textContent = currentHours;
+            }
+        }
+        
+        function decreaseHours() {
+            if (currentHours > 0) {
+                currentHours--;
+                document.getElementById('hourDisplay').textContent = currentHours;
+            }
+        }
+        
+        function updateAppTime(slider, displayId) {
+            const hours = slider.value;
+            document.getElementById(displayId).textContent = hours + 'h';
+        }
+        
+        function togglePassword() {
+            const input = document.getElementById('passwordInput');
+            if (input.type === 'password') {
+                input.type = 'text';
+            } else {
+                input.type = 'password';
+            }
+        }
+    </script>
+</body>
+</html>
